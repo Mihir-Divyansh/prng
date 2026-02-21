@@ -1,0 +1,148 @@
+\documentclass[11pt]{article}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{geometry}
+
+\geometry{margin=1in}
+
+\lstset{
+    language=Python,
+    basicstyle=\ttfamily\small,
+    keywordstyle=\color{blue},
+    commentstyle=\color{gray},
+    stringstyle=\color{red},
+    breaklines=true,
+    showstringspaces=false,
+    tabsize=4
+}
+
+\title{Pseudo-Random Number Generation}
+\author{E. Mihir Divyansh}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\section{Linear Congruential Generator Implementation}
+
+After some searching, I found that LCG is a simple method used to generate sequences of pseudo-random numbers. 
+It looked straightforward to implement, and so I chose it for this assignment.
+\subsection{Theory}
+
+A Linear Congruential Generator is defined by the recurrence relation:
+\[
+X_{n+1} = (a X_n + c) \bmod m
+\]
+
+where:
+\begin{itemize}
+    \item $X_n$ is the current state (seed initially)
+    \item $a$ is the multiplier
+    \item $c$ is the increment
+    \item $m$ is the modulus
+    \item $X_{n+1}$ is the next random number
+\end{itemize}
+
+\subsection{Implementation Details}
+
+The implemented LCG uses the following parameters:
+
+\begin{center}
+\begin{tabular}{|c|c|}
+\hline
+\textbf{Parameter} & \textbf{Value} \\
+\hline
+Seed ($X_0$) & 12345 \\
+Multiplier ($a$) & 2569 \\
+Increment ($c$) & 4321 \\
+Modulus ($m$) & $2^{32}$ \\
+\hline
+\end{tabular}
+\end{center}
+
+The generated random numbers are normalized to the range $[0, 1)$ by dividing by $m = 2^{32}$.
+The density function of the uniform distribution is given by:
+\[f(x) = \begin{cases}
+1 & \text{if } 0 \leq x < 1 \\
+0 & \text{otherwise}
+\end{cases}\]
+
+\section{Gaussian Generation Using Central Limit Theorem}
+
+\subsection{Theory}
+
+The Central Limit Theorem (CLT) states that the sum of a large number of independent, identically distributed random variables approaches a normal distribution, regardless of the underlying distribution.
+
+To generate Gaussian-distributed numbers, we:
+\begin{enumerate}
+    \item Generate $n$ uniform random numbers $U_1, U_2, \ldots, U_n$
+    \item Compute the sum: $S = \sum_{i=1}^{n} U_i$
+    \item Standardize using: $Z = \frac{S - n/2}{\sqrt{n \cdot \sigma_U^2}}$
+\end{enumerate}
+
+where $\sigma_U^2 = 1/12$ is the variance of a uniform distribution on $[0, 1]$.
+
+The density function of the resulting gaussian distribution is given by:
+\[f(z) = \frac{1}{\sqrt{2\pi}} e^{-\frac{z^2}{2}} \]
+
+\subsection{Implementation}
+
+In this implementation, $n = 20$ uniform random samples are summed and standardized to produce each Gaussian sample. A total of 100,000 Gaussian samples are generated.
+
+\section{Results}
+
+\subsection{Uniform Distribution Histogram}
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.8\textwidth]{uniform_histogram.png}
+    \caption{Histogram of 100,000 uniform random numbers in 100 bins}
+    \label{fig:uniform}
+\end{figure}
+
+\subsection{Gaussian Distribution Histogram}
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.8\textwidth]{gaussian_histogram.png}
+    \caption{Histogram of 100,000 Gaussian random numbers generated using CLT.}
+    \label{fig:gaussian}
+\end{figure}
+\subsection{Statistical Analysis}
+
+The following statistics were computed for the generated random samples:
+
+\subsubsection{Uniform Distribution}
+
+\begin{center}
+\begin{tabular}{|c|c|}
+\hline
+\textbf{Statistic} & \textbf{Value} \\
+\hline
+Number of Samples & 100000\\
+Mean & 0.500751401414685\\
+Variance & 0.08361938874829203\\
+Standard Deviation & 0.28917017264630185\\
+\hline
+\end{tabular}
+\end{center}
+
+\subsubsection{Gaussian Distribution}
+
+\begin{center}
+\begin{tabular}{|c|c|}
+\hline
+\textbf{Statistic} & \textbf{Value} \\
+\hline
+Mean & 0.0012183686094754138\\
+Variance & 0.9950693090860107\\
+Standard Deviation & 0.9975316080636295\\
+\hline
+\end{tabular}
+\end{center}
+
+\end{document}
